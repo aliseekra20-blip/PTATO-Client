@@ -13,7 +13,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 8
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,15 +22,20 @@ jobs:
       - name: Extract project
         run: |
           unzip PTATO-Client-0.1.0-PROJECT.zip -d project
+          find project -name gradlew
 
-      - name: Build JAR
+      - name: Build
         run: |
           cd project/PTATO-Client-0.1.0
           chmod +x gradlew
-          ./gradlew --no-daemon build
+          ./gradlew --no-daemon clean build
 
-      - name: Upload JAR
+      - name: Find JAR
+        run: find project -type f -path "*/build/libs/*.jar"
+
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
           name: PTATO-Client
-          path: project/PTATO-Client-0.1.0/build/libs/*.jar
+          path: project/**/build/libs/*.jar
+          if-no-files-found: error
